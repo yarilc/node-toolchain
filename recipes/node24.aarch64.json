@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "name": "node24",
+  "version": "24.22.3",
+  "sources": [
+    {
+      "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-arm64.tar.xz",
+      "sha256": "6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c",
+      "strip_components": 1
+    }
+  ],
+  "path": [
+    "bin"
+  ],
+  "env": {
+    "npm_config_cache": {
+      "value": "/tmp/npm-cache"
+    }
+  },
+  "registries": [
+    "npm"
+  ],
+  "notes": [
+    "The runtime image's own Node.js 22 stays first on PATH; use this version through env.sh.",
+    "In mirror or provider mode, enable npm downloads with --container-mirror add <file> (for example the npm mirror profile from node-toolchain) and select it via default or .sandbox-mirrors.json; npm_config_registry and npm_config_audit=false are set automatically."
+  ],
+  "check": [
+    "node",
+    "--version"
+  ],
+  "default": false
+}
