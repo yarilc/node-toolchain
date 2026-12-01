@@ -114,12 +114,15 @@ If you recreate the Podman Machine, its toolchain and mirror libraries are remov
 
 ### macOS (Apple Silicon Podman Machine)
 
-Both `x86_64` and `aarch64` are supported out of the box. On Apple Silicon Macs (`arm64`), `./build.sh` normalizes `arm64` to `aarch64` and installs `recipes/node24.aarch64.json` (`node-v24.22.3-linux-arm64.tar.xz`) alongside `mirrors/npm.json`.
+Use this workflow from a native macOS terminal (`zsh` or `bash`) on Apple Silicon (`arm64` / `aarch64`) when running Podman Desktop's Linux Podman Machine with a `sandbox-ref-47+` managed sandbox command (`sandbox-ref-48+` required for SELinux-enforcing Podman Machine Linux guests).
 
 Prerequisites:
-- a running `libkrun` rootless Podman Machine configured with your sandbox wrapper;
-- keep this checkout and `--recipe-dir` outside every session-writable workspace (and outside its parent if worktree scope is enabled);
-- because `--container-mirror add` validates Linux ownership and `0700` permissions on the file's path inside the Linux guest, place the kit and `--recipe-dir` on a private `0700` Linux path inside the Podman Machine guest when running guest-side registration commands (or pass `--arch aarch64` explicitly from any Linux guest).
+- a running rootless Podman Machine (`podman machine list`) and a configured macOS sandbox wrapper (`--container-install` / `--container-setup`, `sandbox-ref-48+` recommended);
+- Python 3 on macOS (also required by the sandbox wrapper);
+- keep this checkout and `--recipe-dir` under a host path shared with the Podman Machine (such as `~/kits/node-toolchain` and the default `~/.config/node-toolchain`), outside every sandbox workspace;
+- HTTPS access to `nodejs.org` from the Podman Machine during toolchain registration (behind a TLS-intercepting proxy, enable host CA trust in `--container-setup` and import your CA into the Podman Machine).
+
+From a native macOS terminal:
 
 ```bash
 git clone https://github.com/yarilc/node-toolchain.git ~/kits/node-toolchain
@@ -127,7 +130,9 @@ cd ~/kits/node-toolchain
 ./build.sh
 ```
 
-Then run the printed `--container-toolchain add` and optional `--container-mirror add` / `verify` commands as printed.
+`build.sh` automatically normalizes `arm64` to `aarch64`, selects `recipes/node24.aarch64.json` (`node-v24.22.3-linux-arm64.tar.xz`), writes `node24-24.22.3.json` and `npm-mirror-1.json` under `~/.config/node-toolchain` (mode `0700`), and prints the exact commands to run directly from your macOS terminal — no manual `podman machine ssh` is required. Run the printed `--container-toolchain add` command (and optionally `--container-mirror add` and `verify`) with any configured sandbox wrapper (`sandbox-container`, `claude-container`, `codex-container`, etc.), never from `~`.
+
+If you recreate the Podman Machine, its toolchain and mirror libraries are removed: rerun `--container-install` / `--container-setup`, then register `node24` and (optionally) `npm` again.
 
 ## Using Node.js 24 inside a sandbox session
 
