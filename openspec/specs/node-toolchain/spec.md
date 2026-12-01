@@ -71,11 +71,11 @@ Unless `--no-register-hint`/`-NoRegisterHint` is given, each script SHALL print 
 - **THEN** no registration command is printed
 
 ### Requirement: Document operator workflows across host platforms
-`README.md` SHALL cover native Linux (`x86_64` and `aarch64`), standalone WSL2, Windows Podman Machine, and macOS Apple Silicon Podman Machine. It SHALL document prerequisites, `build.sh` and `build.ps1`, separate optional npm mirror registration (never advising `add` from `~`), opt-in `/toolchains/node24/env.sh` usage keeping runtime Node.js 22 unshadowed, explicit mirror activation (`--mirror-default` or `.sandbox-mirrors.json`), npm lockfile/audit rules, and both smoke tests.
+`README.md` SHALL cover native Linux (`x86_64` and `aarch64`), standalone WSL2, Windows Podman Machine, and macOS Apple Silicon Podman Machine (Model B native terminal workflow, `sandbox-ref-47+` / `sandbox-ref-48+`). It SHALL document prerequisites, `build.sh` and `build.ps1`, separate optional npm mirror registration (never from `~`), opt-in `/toolchains/node24/env.sh`, explicit mirror activation, npm lockfile/audit rules, and both smoke tests.
 
 #### Scenario: Operator follows README on Linux, WSL2, Windows, or macOS Apple Silicon
 - **WHEN** an operator follows `README.md` for their host platform
-- **THEN** they have verified prerequisites, exact `build.sh`/`build.ps1` usage for both `x86_64` and `aarch64`, separate toolchain and mirror registration commands that pass wrapper location checks, opt-in `env.sh` and explicit mirror activation guidance, removal commands, and session smoke tests
+- **THEN** they have verified prerequisites, exact `build.sh`/`build.ps1` usage for both `x86_64` and `aarch64`, native macOS terminal registration guidance (`sandbox-ref-47+` / `sandbox-ref-48+`, without manual `podman machine ssh`, `$HOME` shared paths, host CA trust, and Podman Machine recreation), separate toolchain and mirror registration commands that pass wrapper location checks, opt-in `env.sh` and explicit mirror activation guidance, removal commands, and session smoke tests
 
 ### Requirement: Verify Node.js offline and npm mirror in a session
 The project SHALL provide LF-encoded `tests/smoke-node.sh` and `tests/smoke-npm-mirror.sh`. `tests/smoke-node.sh` SHALL verify unshadowed runtime `node`, `/toolchains/node24/env.sh`, pinned version, `npm_config_cache`, `npm --version`, and offline script execution, cleaning up on exit. `tests/smoke-npm-mirror.sh` SHALL verify `npm_config_registry`, `npm_config_audit=false`, and `npm install` through the local mirror using an isolated cache.
