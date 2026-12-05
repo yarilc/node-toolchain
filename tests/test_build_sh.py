@@ -33,7 +33,7 @@ def path_is_trusted(path):
 def trusted_temp_root():
     """Find a writable directory with trusted ancestors, or return None."""
     candidates = []
-    for var in ('NODE_TOOLCHAIN_TEST_TMPDIR', 'SANDBOX_TEST_TMPDIR'):
+    for var in ('NODE_TOOLCHAIN_TEST_TMPDIR', 'HULL_TEST_TMPDIR'):
         value = os.environ.get(var, '').strip()
         if value:
             candidates.append(Path(value))
@@ -50,10 +50,10 @@ def trusted_temp_root():
 
 
 def find_sandbox_container():
-    """Locate sibling sandbox-container checkout for real cross-validation, if present."""
-    override = os.environ.get('SANDBOX_CONTAINER_DIR', '').strip()
+    """Locate sibling hull-core checkout for real cross-validation, if present."""
+    override = os.environ.get('HULL_REFERENCE_DIR', '').strip()
     candidates = [Path(override)] if override else []
-    candidates.append(ROOT.parent / 'sandbox-container')
+    candidates.append(ROOT.parent / 'hull-core')
     for candidate in candidates:
         if (candidate / 'setup/toolchains.py').is_file() and (candidate / 'setup/mirrors.py').is_file():
             return candidate
@@ -90,7 +90,7 @@ class RecipeAndMirrorTests(unittest.TestCase):
                 }])
                 self.assertTrue(all(0 < len(note) <= 300 for note in recipe['notes']))
                 self.assertTrue(any('Node.js 22' in note and 'env.sh' in note for note in recipe['notes']))
-                self.assertTrue(any('--container-mirror add <file>' in note for note in recipe['notes']))
+                self.assertTrue(any('--hull-mirror add <file>' in note for note in recipe['notes']))
 
     def test_npm_mirror_profile_is_reviewed_public_schema_1(self):
         profile = json.loads(MIRROR_PROFILE.read_text(encoding='utf-8'))
@@ -180,12 +180,12 @@ class BuildShTests(unittest.TestCase):
             sorted(p.name for p in out_dir.iterdir()),
             ['node24-24.22.3.json', 'npm-mirror-1.json'],
         )
-        tc_idx = result.stdout.find('--container-toolchain add ' + str(recipe_out))
-        mirror_idx = result.stdout.find('--container-mirror add ' + str(mirror_out))
+        tc_idx = result.stdout.find('--hull-toolchain add ' + str(recipe_out))
+        mirror_idx = result.stdout.find('--hull-mirror add ' + str(mirror_out))
         self.assertGreater(tc_idx, -1)
         self.assertGreater(mirror_idx, tc_idx)
-        self.assertIn('sandbox-container --container-mirror verify npm', result.stdout)
-        self.assertIn('.sandbox-mirrors.json', result.stdout)
+        self.assertIn('hull-core --hull-mirror verify npm', result.stdout)
+        self.assertIn('.hull-mirrors.json', result.stdout)
 
     def test_arm64_and_aarch64_install_reviewed_arm64_recipe(self):
         work = self.require_trusted_work()
@@ -300,8 +300,8 @@ class BuildShTests(unittest.TestCase):
         result = self.run_build('--arch', 'x86_64', script=kit_copy / 'build.sh', env=self.base_env(home))
         self.assertEqual(result.returncode, 0, result.stderr)
         expected_cd = f'cd {kit_copy / "tests"} && '
-        self.assertIn(expected_cd + 'sandbox-container --container-toolchain add', result.stdout)
-        self.assertIn(expected_cd + 'sandbox-container --container-mirror add', result.stdout)
+        self.assertIn(expected_cd + 'hull-core --hull-toolchain add', result.stdout)
+        self.assertIn(expected_cd + 'hull-core --hull-mirror add', result.stdout)
 
     def test_custom_mirror_name_default_preserves_probe_path_and_no_register_hint(self):
         work = self.require_trusted_work()
@@ -328,8 +328,8 @@ class BuildShTests(unittest.TestCase):
             'base_url': 'https://registry.npmjs.org/',
             'probe_path': 'ms',
         }])
-        self.assertNotIn('--container-toolchain add', result.stdout)
-        self.assertNotIn('--container-mirror add', result.stdout)
+        self.assertNotIn('--hull-toolchain add', result.stdout)
+        self.assertNotIn('--hull-mirror add', result.stdout)
 
     def test_rejects_invalid_mirror_name_without_writing(self):
         work = self.require_trusted_work()
@@ -346,7 +346,7 @@ class SandboxCrossValidationTests(unittest.TestCase):
     def test_installed_dual_arch_files_pass_sandbox_container_validation(self):
         sandbox_root = find_sandbox_container()
         if sandbox_root is None:
-            self.skipTest('Sibling sandbox-container checkout not found; set SANDBOX_CONTAINER_DIR to cross-validate')
+            self.skipTest('Sibling hull-core checkout not found; set HULL_REFERENCE_DIR to cross-validate')
         trusted_root = trusted_temp_root()
         if trusted_root is None:
             self.skipTest('No private trusted temp root found; set NODE_TOOLCHAIN_TEST_TMPDIR to a 0700 directory')
@@ -538,7 +538,7 @@ class SmokeScriptTests(unittest.TestCase):
     def test_smoke_node_reports_missing_toolchain_with_no_leftovers(self):
         workspace = self.work / 'ws-missing'
         workspace.mkdir()
-        env = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'SANDBOX_TOOLCHAINS_MOUNT': str(self.work / 'missing')}
+        env = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'HULL_TOOLCHAINS_MOUNT': str(self.work / 'missing')}
         result = subprocess.run(['bash', str(ROOT / 'tests/smoke-node.sh')], cwd=str(workspace),
                                 env=env, capture_output=True, text=True, timeout=30)
         self.assertNotEqual(result.returncode, 0)
@@ -552,7 +552,7 @@ class SmokeScriptTests(unittest.TestCase):
         workspace.mkdir()
         env = {
             'PATH': f"{tc_root / 'node24/bin'}:{os.environ.get('PATH', '/usr/bin:/bin')}",
-            'SANDBOX_TOOLCHAINS_MOUNT': str(tc_root),
+            'HULL_TOOLCHAINS_MOUNT': str(tc_root),
         }
         result = subprocess.run(['bash', str(ROOT / 'tests/smoke-node.sh')], cwd=str(workspace),
                                 env=env, capture_output=True, text=True, timeout=30)
@@ -564,7 +564,7 @@ class SmokeScriptTests(unittest.TestCase):
         tc_root = self.make_fake_toolchain()
         workspace = self.work / 'ws-ok'
         workspace.mkdir()
-        env = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'SANDBOX_TOOLCHAINS_MOUNT': str(tc_root)}
+        env = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'HULL_TOOLCHAINS_MOUNT': str(tc_root)}
         result = subprocess.run(['bash', str(ROOT / 'tests/smoke-node.sh')], cwd=str(workspace),
                                 env=env, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -577,14 +577,14 @@ class SmokeScriptTests(unittest.TestCase):
         workspace.mkdir()
         base = {
             'PATH': os.environ.get('PATH', '/usr/bin:/bin'),
-            'SANDBOX_TOOLCHAINS_MOUNT': str(tc_root),
+            'HULL_TOOLCHAINS_MOUNT': str(tc_root),
         }
 
         no_reg = subprocess.run(['bash', str(ROOT / 'tests/smoke-npm-mirror.sh')], cwd=str(workspace),
                                 env=base, capture_output=True, text=True, timeout=30)
         self.assertNotEqual(no_reg.returncode, 0)
         self.assertIn('npm_config_registry', no_reg.stderr)
-        self.assertIn('.sandbox-mirrors.json', no_reg.stderr)
+        self.assertIn('.hull-mirrors.json', no_reg.stderr)
 
         bad_audit = subprocess.run(
             ['bash', str(ROOT / 'tests/smoke-npm-mirror.sh')], cwd=str(workspace),
@@ -636,8 +636,8 @@ class ReadmeTests(unittest.TestCase):
             'recipes/node24.aarch64.json',
             'mirrors/npm.json',
             'aarch64',
-            'sandbox-ref-47+',
-            'sandbox-ref-48+',
+            'hull-ref-1+',
+            'hull-ref-1+',
             'podman machine ssh',
             './build.sh',
             '.\\build.ps1',
@@ -647,11 +647,11 @@ class ReadmeTests(unittest.TestCase):
             '--mirror-default',
             '--no-register-hint',
             '-MirrorDefault',
-            '--container-toolchain add',
-            '--container-toolchain remove node24',
-            '--container-mirror add',
-            '--container-mirror verify npm',
-            '--container-mirror remove npm',
+            '--hull-toolchain add',
+            '--hull-toolchain remove node24',
+            '--hull-mirror add',
+            '--hull-mirror verify npm',
+            '--hull-mirror remove npm',
             '/toolchains/node24/env.sh',
             'Node.js 22',
             'npm_config_cache=/tmp/npm-cache',
@@ -659,7 +659,7 @@ class ReadmeTests(unittest.TestCase):
             'npm_config_audit=false',
             'probe_path',
             'package-lock.json',
-            '.sandbox-mirrors.json',
+            '.hull-mirrors.json',
             'host CA trust',
             'tests/smoke-node.sh',
             'tests/smoke-npm-mirror.sh',
