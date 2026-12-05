@@ -35,7 +35,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-toolchains_root=${SANDBOX_TOOLCHAINS_MOUNT:-/toolchains}
+toolchains_root=${HULL_TOOLCHAINS_MOUNT:-/toolchains}
 node_env=$toolchains_root/node24/env.sh
 
 if [[ ! -r "$node_env" ]]; then
@@ -51,7 +51,7 @@ command -v npm >/dev/null 2>&1 || fail "npm is not on PATH after sourcing $node_
 case "${npm_config_registry:-}" in
     http://127.0.0.1:18081/mirror/*/) ;;
     *)
-        fail "npm_config_registry does not target the local sandbox npm mirror (got: ${npm_config_registry:-<unset>}). Start a mirror or provider session with an active npm mirror profile via --mirror-default or .sandbox-mirrors.json (see README.md)."
+        fail "npm_config_registry does not target the local sandbox npm mirror (got: ${npm_config_registry:-<unset>}). Start a mirror or provider session with an active npm mirror profile via --mirror-default or .hull-mirrors.json (see README.md)."
         ;;
 esac
 

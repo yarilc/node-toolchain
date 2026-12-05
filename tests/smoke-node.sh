@@ -30,7 +30,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 project_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-toolchains_root=${SANDBOX_TOOLCHAINS_MOUNT:-/toolchains}
+toolchains_root=${HULL_TOOLCHAINS_MOUNT:-/toolchains}
 node_env=$toolchains_root/node24/env.sh
 
 # Confirm the runtime image's Node.js 22 is not shadowed before sourcing env.sh.
@@ -43,7 +43,7 @@ if runtime_node=$(command -v node 2>/dev/null); then
 fi
 
 if [[ ! -r "$node_env" ]]; then
-    fail "node24 toolchain is unavailable ($node_env not found). Register node24-<version>.json with --container-toolchain add on the host (see README.md)."
+    fail "node24 toolchain is unavailable ($node_env not found). Register node24-<version>.json with --hull-toolchain add on the host (see README.md)."
 fi
 
 arch_raw=$(uname -m)

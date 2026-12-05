@@ -3,7 +3,7 @@
 # (node24-<version>.json) and companion npm mirror profile outside the kit
 # (README.md, Operators: Linux and WSL2 / macOS). Nothing is built: both x86_64
 # and aarch64 recipes pin official nodejs.org archives by SHA-256, and
-# --container-toolchain add downloads, verifies, and extracts them on demand.
+# --hull-toolchain add downloads, verifies, and extracts them on demand.
 #
 # Usage: ./build.sh [OPTIONS]
 #
@@ -22,7 +22,7 @@
 # register node24 and optionally the npm mirror profile.
 set -Eeuo pipefail
 
-WRAPPERS='sandbox-container, claude-container, codex-container, opencode-container, pi-container or antigravity-container'
+WRAPPERS='hull-core, hull-amber, hull-jade, hull-slate, hull-quartz or hull-cobalt'
 
 die() { printf 'build.sh: %s\n' "$*" >&2; exit 1; }
 
@@ -114,7 +114,7 @@ def is_same_or_inside(path, root):
 
 
 def check_trusted_dir(target):
-    """Mirror sandbox-container/setup/common.py:trusted() before creating or writing files."""
+    """Mirror hull-core/setup/common.py:trusted() before creating or writing files."""
     uid = os.getuid()
     resolved = target.resolve(strict=False)
     for candidate in (target, *target.parents, resolved, *resolved.parents):
@@ -137,7 +137,7 @@ def check_trusted_dir(target):
                 die(f'unsafe ancestor directory {candidate}: not owned by your user or root; choose another --recipe-dir')
             if info.st_mode & 0o022:
                 die(f'unsafe directory permissions on {candidate} ({oct(stat.S_IMODE(info.st_mode))}): '
-                    'sandbox --container-mirror requires ancestors not writable by group or others '
+                    'sandbox --hull-mirror requires ancestors not writable by group or others '
                     f'(fix with chmod 700 {shlex.quote(str(candidate))} or pass --recipe-dir)')
 
 
@@ -235,7 +235,7 @@ if kit_parent == Path('/') or is_same_or_inside(recipe_dir_abs, kit_parent) or i
     if not register_dir.is_dir():
         die(f'the kit has no tests directory ({register_dir}); clone the kit again')
 
-# Create missing directories privately (0700) so --container-mirror add trusted() succeeds.
+# Create missing directories privately (0700) so --hull-mirror add trusted() succeeds.
 old_umask = os.umask(0o077)
 try:
     recipe_dir_abs.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -256,11 +256,11 @@ if register_hint:
     print(f'Recipe ({TOOL}): {recipe_path}')
     print(f'Mirror profile: {mirror_path}')
     print(f'\nRegister the toolchain with any sandbox wrapper ({wrappers}), for example:\n')
-    print(f'  cd {shlex.quote(str(register_dir))} && sandbox-container --container-toolchain add {shlex.quote(str(recipe_path))}')
+    print(f'  cd {shlex.quote(str(register_dir))} && hull-core --hull-toolchain add {shlex.quote(str(recipe_path))}')
     print('\nOptionally register and verify the npm mirror profile (for mirror or provider mode):\n')
-    print(f'  cd {shlex.quote(str(register_dir))} && sandbox-container --container-mirror add {shlex.quote(str(mirror_path))}')
-    print(f'  sandbox-container --container-mirror verify {shlex.quote(mirror_name)}')
+    print(f'  cd {shlex.quote(str(register_dir))} && hull-core --hull-mirror add {shlex.quote(str(mirror_path))}')
+    print(f'  hull-core --hull-mirror verify {shlex.quote(mirror_name)}')
     if not mirror_default:
-        print(f'\nBecause {TOOL} is non-default, select {mirror_name} in a workspace .sandbox-mirrors.json or rerun with --mirror-default.')
+        print(f'\nBecause {TOOL} is non-default, select {mirror_name} in a workspace .hull-mirrors.json or rerun with --mirror-default.')
     print('\nRun registration commands as printed, not from ~: the wrappers refuse files inside the directory they run from.')
 PY
