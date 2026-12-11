@@ -163,6 +163,31 @@ Invoke-TestCase 'Atomic reinstall replaces both stale files cleanly' {
     Confirm-Condition ($files.Count -eq 2) ('leftover files: ' + ($files -join ', '))
 }
 
+Invoke-TestCase 'Windows recipes are published read-only, also over a read-only recipe' {
+    param($work)
+    $outDir = Join-Path $work 'out'
+    [void][IO.Directory]::CreateDirectory($outDir)
+    $recipes = @('node24-24.24.0.json')
+    foreach ($name in $recipes) {
+        $path = Join-Path $outDir $name
+        [IO.File]::WriteAllText($path, '{"stale": true}')
+        if ($onWindows) { (Get-Item -LiteralPath $path -Force).IsReadOnly = $true }
+    }
+    foreach ($pass in 1..2) {
+        $r = Invoke-BuildScript $buildScript ('-Arch x64 -RecipeDir ' + (ConvertTo-PsLiteral $outDir))
+        Confirm-Condition ($r.Code -eq 0) ('build ' + $pass + ': exit ' + $r.Code + ': ' + $r.Stderr)
+        foreach ($name in $recipes) {
+            $path = Join-Path $outDir $name
+            Confirm-Condition (-not ([IO.File]::ReadAllText($path)).Contains('stale')) ('stale recipe kept: ' + $name)
+            if ($onWindows) {
+                Confirm-Condition ((Get-Item -LiteralPath $path -Force).IsReadOnly) ('recipe is not read-only: ' + $name)
+            }
+        }
+    }
+    $leftovers = @(Get-ChildItem -LiteralPath $outDir -Force | Where-Object { $_.Name.EndsWith('.tmp') })
+    Confirm-Condition ($leftovers.Count -eq 0) 'a staged file was left behind'
+}
+
 Invoke-TestCase 'Unsupported architectures fail before writing' {
     param($work)
     foreach ($badArch in @('riscv64', 's390x')) {
