@@ -1,0 +1,1 @@
+{"name": "node-toolchain", "smoke": ["tests/smoke-node.sh"]}
