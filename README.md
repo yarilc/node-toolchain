@@ -1,15 +1,15 @@
 # node-toolchain
 
-A zero-build Node.js 24 toolchain kit providing dual-architecture (`x86_64` and `aarch64`) Node.js `24.22.3` recipes and the companion npm dependency mirror profile for the sandbox toolchain and mirror libraries (`hull-core` and its sibling wrappers).
+A zero-build Node.js 24 toolchain kit providing dual-architecture (`x86_64` and `aarch64`) Node.js `24.24.0` recipes and the companion npm dependency mirror profile for the sandbox toolchain and mirror libraries (`hull-core` and its sibling wrappers).
 
-Both recipes pin the official `nodejs.org` Linux `.tar.xz` archives by SHA-256 (`4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb` for `x86_64` and `6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c` for `aarch64`) without building any image on the host. Each sets `"default": false` so the runtime image's own Node.js 22 remains unshadowed on default `PATH`, configures `npm_config_cache=/tmp/npm-cache`, and declares `"registries": ["npm"]`.
+Both recipes pin the official `nodejs.org` Linux `.tar.xz` archives by SHA-256 (`e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17` for `x86_64` and `1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31` for `aarch64`) without building any image on the host. Each sets `"default": false` so the runtime image's own Node.js 22 remains unshadowed on default `PATH`, configures `npm_config_cache=/tmp/npm-cache`, and declares `"registries": ["npm"]`.
 
 ## Architecture status
 
 | Target Linux architecture | Recipe | Status |
 | --- | --- | --- |
-| `x86_64` (`amd64`) | `recipes/node24.x86_64.json` | Reviewed and pinned (`24.22.3`) |
-| `aarch64` (`arm64`) | `recipes/node24.aarch64.json` | Reviewed and pinned (`24.22.3`) |
+| `x86_64` (`amd64`) | `recipes/node24.x86_64.json` | Reviewed and pinned (`24.24.0`) |
+| `aarch64` (`arm64`) | `recipes/node24.aarch64.json` | Reviewed and pinned (`24.24.0`) |
 
 `build.sh` and `build.ps1` auto-detect the host architecture (normalizing `amd64`/`x64` to `x86_64` and `arm64` to `aarch64`) and accept `--arch` / `-Arch`. Unsupported architectures (such as `riscv64`) fail cleanly before writing anything and list `aarch64, x86_64` as available.
 
@@ -17,9 +17,9 @@ Both recipes pin the official `nodejs.org` Linux `.tar.xz` archives by SHA-256 (
 
 Every sandbox wrapper (`hull-core`, `hull-amber`, `hull-jade`, `hull-slate`, `hull-quartz`, or `hull-cobalt`) shares one host toolchain library (`~/.local/share/hull-toolchains`) and one host mirror library (`~/.local/share/hull-mirrors`).
 
-`build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) install the architecture-matched `node24-24.22.3.json` and `npm-mirror-1.json` outside every session-writable workspace and never mutate either sandbox library directly. **Toolchain registration and mirror registration are separate operator decisions:**
+`build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) install the architecture-matched `node24-24.24.0.json` and `npm-mirror-1.json` outside every session-writable workspace and never mutate either sandbox library directly. **Toolchain registration and mirror registration are separate operator decisions:**
 
-1. Register `node24-24.22.3.json` with `--hull-toolchain add`.
+1. Register `node24-24.24.0.json` with `--hull-toolchain add`.
 2. *(Optional)* Register `npm-mirror-1.json` with `--hull-mirror add` if you want `mirror` or `provider` sessions to download packages from the public npm registry (`https://registry.npmjs.org/`).
 
 **Keep this kit and its output directory outside every sandbox workspace, and do not run `add` from your home directory (`~`).** Both `--hull-toolchain add` and `--hull-mirror add` refuse files inside the directory they run from (or inside its parent when setup saved the worktree scope). Always run the commands as printed by `build.sh` or `build.ps1`.
@@ -57,7 +57,7 @@ Useful options for `build.sh`:
 With the clone in `~/kits/node-toolchain`, `build.sh` prints separate toolchain and optional mirror commands:
 
 ```bash
-cd /home/me/kits/node-toolchain && hull-core --hull-toolchain add /home/me/.config/node-toolchain/node24-24.22.3.json
+cd /home/me/kits/node-toolchain && hull-core --hull-toolchain add /home/me/.config/node-toolchain/node24-24.24.0.json
 
 # Optional (only if you want npm downloads in mirror or provider mode):
 cd /home/me/kits/node-toolchain && hull-core --hull-mirror add /home/me/.config/node-toolchain/npm-mirror-1.json
@@ -96,11 +96,11 @@ cd C:\Kits\node-toolchain
 .\build.ps1
 ```
 
-`build.ps1` does not call `podman.exe` or the Podman Machine. It writes the architecture-matched `node24-24.22.3.json` and `npm-mirror-1.json` (LF, UTF-8 without BOM) under `%LOCALAPPDATA%\node-toolchain` (override with `-RecipeDir`, on a local drive outside the kit; pass `-Arch`, `-MirrorName`, `-MirrorDefault`, or `-NoRegisterHint` as needed) and prints separate PowerShell registration commands:
+`build.ps1` does not call `podman.exe` or the Podman Machine. It writes the architecture-matched `node24-24.24.0.json` and `npm-mirror-1.json` (LF, UTF-8 without BOM) under `%LOCALAPPDATA%\node-toolchain` (override with `-RecipeDir`, on a local drive outside the kit; pass `-Arch`, `-MirrorName`, `-MirrorDefault`, or `-NoRegisterHint` as needed) and prints separate PowerShell registration commands:
 
 ```powershell
 Set-Location -LiteralPath 'C:\Kits\node-toolchain'
-hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\node-toolchain\node24-24.22.3.json'
+hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\node-toolchain\node24-24.24.0.json'
 
 # Optional (only if you want npm downloads in mirror or provider mode):
 Set-Location -LiteralPath 'C:\Kits\node-toolchain'
@@ -130,7 +130,7 @@ cd ~/kits/node-toolchain
 ./build.sh
 ```
 
-`build.sh` automatically normalizes `arm64` to `aarch64`, selects `recipes/node24.aarch64.json` (`node-v24.22.3-linux-arm64.tar.xz`), writes `node24-24.22.3.json` and `npm-mirror-1.json` under `~/.config/node-toolchain` (mode `0700`), and prints the exact commands to run directly from your macOS terminal — no manual `podman machine ssh` is required. Run the printed `--hull-toolchain add` command (and optionally `--hull-mirror add` and `verify`) with any configured sandbox wrapper (`hull-core`, `hull-amber`, `hull-jade`, etc.), never from `~`.
+`build.sh` automatically normalizes `arm64` to `aarch64`, selects `recipes/node24.aarch64.json` (`node-v24.24.0-linux-arm64.tar.xz`), writes `node24-24.24.0.json` and `npm-mirror-1.json` under `~/.config/node-toolchain` (mode `0700`), and prints the exact commands to run directly from your macOS terminal — no manual `podman machine ssh` is required. Run the printed `--hull-toolchain add` command (and optionally `--hull-mirror add` and `verify`) with any configured sandbox wrapper (`hull-core`, `hull-amber`, `hull-jade`, etc.), never from `~`.
 
 If you recreate the Podman Machine, its toolchain and mirror libraries are removed: rerun `--hull-install` / `--hull-setup`, then register `node24` and (optionally) `npm` again.
 
@@ -142,7 +142,7 @@ Activate Node.js 24 on demand via `/toolchains/node24/env.sh`:
 
 ```bash
 . /toolchains/node24/env.sh
-node --version   # v24.22.3
+node --version   # v24.24.0
 npm --version
 ```
 
@@ -169,7 +169,7 @@ Run inside a sandbox session started from this checkout (or any writable project
 
 ```bash
 # Offline session (fresh shell, without sourcing env.sh beforehand):
-# verifies unshadowed runtime node, node24 v24.22.3, npm_config_cache,
+# verifies unshadowed runtime node, node24 v24.24.0, npm_config_cache,
 # npm --version, and offline JavaScript execution
 bash tests/smoke-node.sh
 

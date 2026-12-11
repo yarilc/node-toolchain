@@ -64,12 +64,12 @@ class RecipeAndMirrorTests(unittest.TestCase):
     def test_dual_arch_node24_recipes_are_pinned_schema_2(self):
         expected = {
             NODE_X64_RECIPE: (
-                'https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz',
-                '4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb',
+                'https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz',
+                'e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17',
             ),
             NODE_ARM64_RECIPE: (
-                'https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-arm64.tar.xz',
-                '6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c',
+                'https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.xz',
+                '1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31',
             ),
         }
         for path, (url, sha256) in expected.items():
@@ -77,7 +77,7 @@ class RecipeAndMirrorTests(unittest.TestCase):
                 recipe = json.loads(path.read_text(encoding='utf-8'))
                 self.assertEqual(recipe['schema'], 2)
                 self.assertEqual(recipe['name'], 'node24')
-                self.assertEqual(recipe['version'], '24.22.3')
+                self.assertEqual(recipe['version'], '24.24.0')
                 self.assertIs(recipe['default'], False)
                 self.assertEqual(recipe['path'], ['bin'])
                 self.assertEqual(recipe['env'], {'npm_config_cache': {'value': '/tmp/npm-cache'}})
@@ -170,7 +170,7 @@ class BuildShTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
         out_dir = home / '.config/node-toolchain'
-        recipe_out = out_dir / 'node24-24.22.3.json'
+        recipe_out = out_dir / 'node24-24.24.0.json'
         mirror_out = out_dir / 'npm-mirror-1.json'
         self.assertTrue(out_dir.is_dir())
         self.assertEqual(stat.S_IMODE(out_dir.stat().st_mode), 0o700)
@@ -178,7 +178,7 @@ class BuildShTests(unittest.TestCase):
         self.assertEqual(mirror_out.read_bytes(), MIRROR_PROFILE.read_bytes())
         self.assertEqual(
             sorted(p.name for p in out_dir.iterdir()),
-            ['node24-24.22.3.json', 'npm-mirror-1.json'],
+            ['node24-24.24.0.json', 'npm-mirror-1.json'],
         )
         tc_idx = result.stdout.find('--hull-toolchain add ' + str(recipe_out))
         mirror_idx = result.stdout.find('--hull-mirror add ' + str(mirror_out))
@@ -194,7 +194,7 @@ class BuildShTests(unittest.TestCase):
                 out_dir = work / f'out-{arch_flag}'
                 result = self.run_build('--arch', arch_flag, '--recipe-dir', str(out_dir), env=self.base_env(work))
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual((out_dir / 'node24-24.22.3.json').read_bytes(), NODE_ARM64_RECIPE.read_bytes())
+                self.assertEqual((out_dir / 'node24-24.24.0.json').read_bytes(), NODE_ARM64_RECIPE.read_bytes())
                 self.assertEqual((out_dir / 'npm-mirror-1.json').read_bytes(), MIRROR_PROFILE.read_bytes())
                 self.assertIn('aarch64', result.stdout)
 
@@ -208,24 +208,24 @@ class BuildShTests(unittest.TestCase):
         env['XDG_CONFIG_HOME'] = str(xdg)
         result = self.run_build('--arch', 'amd64', env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((xdg / 'node-toolchain/node24-24.22.3.json').read_bytes(), NODE_X64_RECIPE.read_bytes())
+        self.assertEqual((xdg / 'node-toolchain/node24-24.24.0.json').read_bytes(), NODE_X64_RECIPE.read_bytes())
         self.assertEqual((xdg / 'node-toolchain/npm-mirror-1.json').read_bytes(), MIRROR_PROFILE.read_bytes())
 
         spaced = work / "operator's node dir"
         result = self.run_build('--arch', 'x64', '--recipe-dir', str(spaced), env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("operator'\"'\"'s node dir/node24-24.22.3.json", result.stdout)
+        self.assertIn("operator'\"'\"'s node dir/node24-24.24.0.json", result.stdout)
         self.assertIn("operator'\"'\"'s node dir/npm-mirror-1.json", result.stdout)
 
     def test_atomic_reinstall_replaces_both_files(self):
         work = self.require_trusted_work()
         out_dir = work / 'out'
         out_dir.mkdir(mode=0o700)
-        for name in ('node24-24.22.3.json', 'npm-mirror-1.json'):
+        for name in ('node24-24.24.0.json', 'npm-mirror-1.json'):
             (out_dir / name).write_text('{"stale": true}\n', encoding='utf-8')
         result = self.run_build('--arch', 'x86_64', '--recipe-dir', str(out_dir), env=self.base_env(work))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((out_dir / 'node24-24.22.3.json').read_bytes(), NODE_X64_RECIPE.read_bytes())
+        self.assertEqual((out_dir / 'node24-24.24.0.json').read_bytes(), NODE_X64_RECIPE.read_bytes())
         self.assertEqual((out_dir / 'npm-mirror-1.json').read_bytes(), MIRROR_PROFILE.read_bytes())
         self.assertEqual(len(list(out_dir.iterdir())), 2)
 
@@ -397,8 +397,8 @@ class SandboxCrossValidationTests(unittest.TestCase):
             )
             self.assertEqual(custom_res.returncode, 0, custom_res.stderr)
 
-            x64_recipe = home / '.config/out-x64/node24-24.22.3.json'
-            arm_recipe = home / '.config/out-arm64/node24-24.22.3.json'
+            x64_recipe = home / '.config/out-x64/node24-24.24.0.json'
+            arm_recipe = home / '.config/out-arm64/node24-24.24.0.json'
             mirror_out = home / '.config/out-x64/npm-mirror-1.json'
             custom_mirror_out = home / '.config/out-x64/corporate-npm-mirror-1.json'
 
@@ -472,7 +472,7 @@ class SmokeScriptTests(unittest.TestCase):
             '#!/usr/bin/env bash\n'
             'set -euo pipefail\n'
             'if [ "${1:-}" = "--version" ]; then\n'
-            '  echo "v24.22.3"\n'
+            '  echo "v24.24.0"\n'
             '  exit 0\n'
             'fi\n'
             'if [ "${1:-}" = "-e" ]; then\n'
@@ -483,7 +483,7 @@ class SmokeScriptTests(unittest.TestCase):
             '  exit 0\n'
             'fi\n'
             'if [ -f "${1:-}" ]; then\n'
-            '  echo "node-smoke-ok:24.22.3"\n'
+            '  echo "node-smoke-ok:24.24.0"\n'
             '  exit 0\n'
             'fi\n'
             'exit 1\n',
@@ -568,7 +568,7 @@ class SmokeScriptTests(unittest.TestCase):
         result = subprocess.run(['bash', str(ROOT / 'tests/smoke-node.sh')], cwd=str(workspace),
                                 env=env, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('Node.js offline smoke test passed (node24 24.22.3).', result.stdout)
+        self.assertIn('Node.js offline smoke test passed (node24 24.24.0).', result.stdout)
         self.assertEqual(list(workspace.iterdir()), [])
 
     def test_smoke_npm_mirror_checks_env_and_cleans_up(self):

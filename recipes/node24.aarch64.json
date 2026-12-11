@@ -1,11 +1,11 @@
 {
   "schema": 2,
   "name": "node24",
-  "version": "24.22.3",
+  "version": "24.24.0",
   "sources": [
     {
-      "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-arm64.tar.xz",
-      "sha256": "6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c",
+      "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.xz",
+      "sha256": "1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31",
       "strip_components": 1
     }
   ],

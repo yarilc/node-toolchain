@@ -113,7 +113,7 @@ Invoke-TestCase 'Default x86_64 install writes exact recipe and mirror files and
     $r = Invoke-BuildScript $buildScript '-Arch x86_64' @{ LOCALAPPDATA = $localAppData }
     Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
     $outDir = Join-Path $localAppData 'node-toolchain'
-    $nodeOut = Join-Path $outDir 'node24-24.22.3.json'
+    $nodeOut = Join-Path $outDir 'node24-24.24.0.json'
     $mirrorOut = Join-Path $outDir 'npm-mirror-1.json'
     Confirm-ByteEqual ([IO.File]::ReadAllBytes($nodeOut)) $expectedX64 'node24 x86_64 bytes differ'
     Confirm-ByteEqual ([IO.File]::ReadAllBytes($mirrorOut)) $expectedMirror 'mirror bytes differ'
@@ -133,7 +133,7 @@ Invoke-TestCase 'ARM64 and aarch64 install exact reviewed aarch64 recipe' {
         $outDir = Join-Path $work ('out-' + $archFlag)
         $r = Invoke-BuildScript $buildScript ('-Arch ' + $archFlag + ' -RecipeDir ' + (ConvertTo-PsLiteral $outDir))
         Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
-        Confirm-ByteEqual ([IO.File]::ReadAllBytes((Join-Path $outDir 'node24-24.22.3.json'))) $expectedArm64 ('arm64 bytes differ for ' + $archFlag)
+        Confirm-ByteEqual ([IO.File]::ReadAllBytes((Join-Path $outDir 'node24-24.24.0.json'))) $expectedArm64 ('arm64 bytes differ for ' + $archFlag)
         Confirm-ByteEqual ([IO.File]::ReadAllBytes((Join-Path $outDir 'npm-mirror-1.json'))) $expectedMirror 'mirror bytes differ'
     }
 }
@@ -143,7 +143,7 @@ Invoke-TestCase 'Custom -RecipeDir with spaces and apostrophe quotes properly' {
     $outDir = Join-Path $work "operator's node dir"
     $r = Invoke-BuildScript $buildScript ('-Arch amd64 -RecipeDir ' + (ConvertTo-PsLiteral $outDir))
     Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
-    Confirm-Condition (Test-Path -LiteralPath (Join-Path $outDir 'node24-24.22.3.json') -PathType Leaf) 'node24 missing'
+    Confirm-Condition (Test-Path -LiteralPath (Join-Path $outDir 'node24-24.24.0.json') -PathType Leaf) 'node24 missing'
     Confirm-Condition (Test-Path -LiteralPath (Join-Path $outDir 'npm-mirror-1.json') -PathType Leaf) 'mirror missing'
     Confirm-Condition ($r.Stdout.Contains("operator''s node dir")) ('apostrophe not doubled: ' + $r.Stdout)
 }
@@ -152,12 +152,12 @@ Invoke-TestCase 'Atomic reinstall replaces both stale files cleanly' {
     param($work)
     $outDir = Join-Path $work 'out'
     [void][IO.Directory]::CreateDirectory($outDir)
-    foreach ($name in @('node24-24.22.3.json', 'npm-mirror-1.json')) {
+    foreach ($name in @('node24-24.24.0.json', 'npm-mirror-1.json')) {
         [IO.File]::WriteAllText((Join-Path $outDir $name), '{"stale": true}')
     }
     $r = Invoke-BuildScript $buildScript ('-Arch x64 -RecipeDir ' + (ConvertTo-PsLiteral $outDir))
     Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
-    Confirm-ByteEqual ([IO.File]::ReadAllBytes((Join-Path $outDir 'node24-24.22.3.json'))) $expectedX64 'node24 stale'
+    Confirm-ByteEqual ([IO.File]::ReadAllBytes((Join-Path $outDir 'node24-24.24.0.json'))) $expectedX64 'node24 stale'
     Confirm-ByteEqual ([IO.File]::ReadAllBytes((Join-Path $outDir 'npm-mirror-1.json'))) $expectedMirror 'mirror stale'
     $files = @(Get-ChildItem -LiteralPath $outDir -Force | ForEach-Object { $_.Name })
     Confirm-Condition ($files.Count -eq 2) ('leftover files: ' + ($files -join ', '))
