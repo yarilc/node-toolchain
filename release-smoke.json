@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "runs": [
+    {
+      "arch": "x86_64",
+      "commit": "ec8b8f42c4571a16479c435f89411e04bcfe4079",
+      "date": "2026-12-11",
+      "operator": "yarilc",
+      "host": "Windows 11 x86_64, Podman machine",
+      "tests": {
+        "tests/smoke-node.sh": "pass"
+      }
+    },
+    {
+      "arch": "aarch64",
+      "commit": "ec8b8f42c4571a16479c435f89411e04bcfe4079",
+      "date": "2026-12-12",
+      "operator": "yarilc",
+      "host": "r2m6 (macOS Apple Silicon, Podman machine)",
+      "tests": {
+        "tests/smoke-node.sh": "pass"
+      }
+    }
+  ]
+}
