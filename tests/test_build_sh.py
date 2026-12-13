@@ -636,8 +636,7 @@ class ReadmeTests(unittest.TestCase):
             'recipes/node24.aarch64.json',
             'mirrors/npm.json',
             'aarch64',
-            'hull-ref-1+',
-            'hull-ref-1+',
+            'hull-opal',
             'podman machine ssh',
             './build.sh',
             '.\\build.ps1',
@@ -668,6 +667,7 @@ class ReadmeTests(unittest.TestCase):
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, text)
+        self.assertNotIn('hull-ref-', text)
         self.assertNotIn('cd ~ &&', text)
         self.assertNotIn('cd "$HOME" &&', text)
 
