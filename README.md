@@ -2,7 +2,7 @@
 
 A zero-build Node.js 24 toolchain kit providing dual-architecture (`x86_64` and `aarch64`) Node.js `24.24.0` recipes and the companion npm dependency mirror profile for the sandbox toolchain and mirror libraries (`hull-core` and its sibling wrappers).
 
-Both recipes pin the official `nodejs.org` Linux `.tar.xz` archives by SHA-256 (`e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17` for `x86_64` and `1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31` for `aarch64`) without building any image on the host. Each sets `"default": false` so the runtime image's own Node.js 22 remains unshadowed on default `PATH`, configures `npm_config_cache=/tmp/npm-cache`, and declares `"registries": ["npm"]`.
+Both recipes pin the official `nodejs.org` Linux `.tar.xz` archives by SHA-256 (`e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17` for `x86_64` and `1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31` for `aarch64`) without building any image on the host. Each sets `"default": false` so the runtime image's own Node.js 22 remains unshadowed on default `PATH`, configures `npm_config_cache=/hull-cache/npm`, and declares `"registries": ["npm"]`.
 
 ## Architecture status
 
@@ -44,6 +44,7 @@ Prerequisites:
   podman info --format '{{.Host.Security.Rootless}}'   # must print: true
   ```
 - a configured sandbox wrapper (`--hull-setup`);
+- a Hull release whose sessions set `HULL_CACHE_DIR=/hull-cache` and `HULL_SCRATCH_DIR=/hull-scratch`, where the recipe keeps the npm cache (inside a session, `echo "$HULL_CACHE_DIR $HULL_SCRATCH_DIR"` must print `/hull-cache /hull-scratch`);
 - Python 3 (also required by the sandbox wrappers);
 - on standalone WSL2, keep the kit and the recipe directory on the native WSL2 Linux filesystem (`~/...`, `~/.config/...`) rather than under `/mnt/c` (`drvfs`);
 - HTTPS access to `nodejs.org` during toolchain registration only so `--hull-toolchain add` can fetch and SHA-256-verify the pinned Node.js archive (behind a TLS-intercepting proxy, enable host CA trust in `--hull-setup`);
@@ -107,6 +108,7 @@ Use this workflow from Windows PowerShell when the sandbox runs in Podman Deskto
 
 Prerequisites:
 - a running rootless Podman Machine with the WSL provider and a configured sandbox wrapper (`--hull-install` / `--hull-setup`);
+- a Hull release whose sessions set `HULL_CACHE_DIR=/hull-cache` and `HULL_SCRATCH_DIR=/hull-scratch`, where the recipe keeps the npm cache (inside a session, `echo "$HULL_CACHE_DIR $HULL_SCRATCH_DIR"` must print `/hull-cache /hull-scratch`);
 - Windows PowerShell 5.1 or PowerShell 7 allowing local scripts (for example `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`);
 - the kit and the recipe directory on a local Windows drive letter (`C:\...`; UNC shares are rejected);
 - HTTPS access to `nodejs.org` from the machine during registration (behind a TLS-intercepting proxy, enable host CA trust in `--hull-setup` and run `podman machine stop`, `podman machine set --import-native-ca`, `podman machine start` once).
@@ -163,6 +165,7 @@ Use this workflow from a native macOS terminal (`zsh` or `bash`) on Apple Silico
 
 Prerequisites:
 - a running rootless Podman Machine (`podman machine list`) and a configured macOS sandbox wrapper (`--hull-install` / `--hull-setup`);
+- a Hull release whose sessions set `HULL_CACHE_DIR=/hull-cache` and `HULL_SCRATCH_DIR=/hull-scratch`, where the recipe keeps the npm cache (inside a session, `echo "$HULL_CACHE_DIR $HULL_SCRATCH_DIR"` must print `/hull-cache /hull-scratch`);
 - Python 3 on macOS (also required by the sandbox wrapper);
 - keep the kit and `--recipe-dir` under a host path shared with the Podman Machine (such as `~/kits/node-toolchain-v1.0.0` and the default `~/.config/node-toolchain`), outside every sandbox workspace;
 - HTTPS access to `nodejs.org` from the Podman Machine during toolchain registration (behind a TLS-intercepting proxy, enable host CA trust in `--hull-setup` and import your CA into the Podman Machine).
@@ -205,7 +208,9 @@ npm --version
 ```
 
 Environment variable configured by `env.sh`:
-- `npm_config_cache=/tmp/npm-cache`
+- `npm_config_cache=/hull-cache/npm`
+
+**Where npm writes its cache:** `/hull-cache` is the session's guest cache: private to the project and state directory, kept across sessions (on Windows and macOS, until the Podman Machine is recreated), and mounted `noexec`. Packages downloaded in one session are found again by later sessions of the same project, instead of filling the session's small `/tmp`. Installed packages still go to the project's `node_modules`. From the host, `--hull-cache list` shows the cache, and `--hull-cache prune --project`, run from the project directory, removes it while no session of the project uses it.
 
 **Dependency downloads in `mirror` or `provider` mode:**
 - Because `node24` has `"default": false`, registering `npm-mirror-1.json` with its default `"default": false` does **not** automatically enable the npm mirror in new sessions. Activate it in one of two ways:
@@ -251,7 +256,8 @@ Run inside a sandbox session started from the clone (or any writable project dir
 
 ```bash
 # Offline session (fresh shell, without sourcing env.sh beforehand):
-# verifies unshadowed runtime node, node24 v24.24.0, npm_config_cache,
+# verifies HULL_CACHE_DIR and HULL_SCRATCH_DIR, unshadowed runtime node,
+# node24 v24.24.0, npm_config_cache,
 # npm --version, and offline JavaScript execution
 bash tests/smoke-node.sh
 
