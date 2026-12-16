@@ -14,7 +14,7 @@
   ],
   "env": {
     "npm_config_cache": {
-      "value": "/tmp/npm-cache"
+      "value": "/hull-cache/npm"
     }
   },
   "registries": [

@@ -2,8 +2,9 @@
 # Offline smoke test for the Node.js 24 sandbox toolchain inside a sandbox
 # session.
 #
-# Run inside an offline sandbox session from a writable workspace directory
-# (without sourcing /toolchains/node24/env.sh beforehand):
+# Run inside an offline sandbox session from a writable workspace directory, in a
+# Hull release whose sessions provide /hull-cache and /hull-scratch (without
+# sourcing /toolchains/node24/env.sh beforehand):
 #   bash tests/smoke-node.sh
 set -Eeuo pipefail
 
@@ -30,6 +31,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 project_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+# The recipe keeps the npm cache in /hull-cache, which Hull sessions provide, with
+# /hull-scratch, from the release that added them.
+if [[ "${HULL_CACHE_DIR:-}" != /hull-cache || "${HULL_SCRATCH_DIR:-}" != /hull-scratch ]]; then
+    fail 'requires a Hull release whose sessions set HULL_CACHE_DIR=/hull-cache and HULL_SCRATCH_DIR=/hull-scratch; see the README prerequisites'
+fi
+
 toolchains_root=${HULL_TOOLCHAINS_MOUNT:-/toolchains}
 node_env=$toolchains_root/node24/env.sh
 
@@ -72,8 +79,8 @@ npm_bin=$(command -v npm 2>/dev/null || true)
 [[ "$npm_bin" == "$toolchains_root/node24/bin/npm" ]] \
     || fail "Expected npm at $toolchains_root/node24/bin/npm, got: $npm_bin"
 
-[[ "${npm_config_cache:-}" == '/tmp/npm-cache' ]] \
-    || fail "Expected npm_config_cache=/tmp/npm-cache, got: ${npm_config_cache:-<unset>}"
+[[ "${npm_config_cache:-}" == '/hull-cache/npm' ]] \
+    || fail "Expected npm_config_cache=/hull-cache/npm, got: ${npm_config_cache:-<unset>}"
 
 node_out=$(node --version 2>&1) || fail "node --version failed."
 [[ "$node_out" == "v$expected_version" ]] \

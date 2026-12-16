@@ -7,7 +7,7 @@ Provides standalone, reproducible dual-architecture (`x86_64` and `aarch64`) Nod
 ## Requirements
 
 ### Requirement: Publish pinned dual-architecture Node.js 24 recipes
-The project SHALL publish schema 2 recipes `recipes/node24.x86_64.json` and `recipes/node24.aarch64.json`. Each SHALL pin the matching official `nodejs.org` `24.24.0` Linux `.tar.xz` archive by SHA-256 with `strip_components: 1`, set `path: ["bin"]`, `npm_config_cache=/tmp/npm-cache`, `registries: ["npm"]`, `check: ["node", "--version"]`, and `default: false`, with notes under 300 characters referencing `--hull-mirror add <file>`.
+The project SHALL publish schema 2 recipes `recipes/node24.x86_64.json` and `recipes/node24.aarch64.json`. Each SHALL pin the matching official `nodejs.org` `24.24.0` Linux `.tar.xz` archive by SHA-256 with `strip_components: 1`, set `path: ["bin"]`, `npm_config_cache=/hull-cache/npm`, `registries: ["npm"]`, `check: ["node", "--version"]`, and `default: false`, with notes under 300 characters referencing `--hull-mirror add <file>`.
 
 #### Scenario: Both architecture recipes pin Node.js 24.24.0 by SHA-256
 - **WHEN** an operator or test inspects `recipes/node24.x86_64.json` and `recipes/node24.aarch64.json`
@@ -71,22 +71,26 @@ Unless `--no-register-hint`/`-NoRegisterHint` is given, each script SHALL print 
 - **THEN** no registration command is printed
 
 ### Requirement: Document operator workflows across host platforms
-`README.md` SHALL cover native Linux (`x86_64` and `aarch64`), standalone WSL2, Windows Podman Machine, and macOS Apple Silicon Podman Machine (Model B native terminal workflow, `hull-ref-1+` / `hull-ref-1+`). It SHALL document prerequisites, `build.sh` and `build.ps1`, separate optional npm mirror registration (never from `~`), opt-in `/toolchains/node24/env.sh`, explicit mirror activation, npm lockfile/audit rules, and both smoke tests.
+`README.md` SHALL cover native Linux (`x86_64` and `aarch64`), standalone WSL2, Windows Podman Machine, and macOS Apple Silicon Podman Machine (Model B native terminal workflow). It SHALL document prerequisites, including the Hull release it needs (sessions that set `HULL_CACHE_DIR=/hull-cache` and `HULL_SCRATCH_DIR=/hull-scratch`, without naming a `hull-ref-N` tag) and where npm keeps its cache, `build.sh` and `build.ps1`, separate optional npm mirror registration (never from `~`), opt-in `/toolchains/node24/env.sh`, explicit mirror activation, npm lockfile/audit rules, and both smoke tests.
 
 #### Scenario: Operator follows README on Linux, WSL2, Windows, or macOS Apple Silicon
 - **WHEN** an operator follows `README.md` for their host platform
-- **THEN** they have verified prerequisites, exact `build.sh`/`build.ps1` usage for both `x86_64` and `aarch64`, native macOS terminal registration guidance (`hull-ref-1+` / `hull-ref-1+`, without manual `podman machine ssh`, `$HOME` shared paths, host CA trust, and Podman Machine recreation), separate toolchain and mirror registration commands that pass wrapper location checks, opt-in `env.sh` and explicit mirror activation guidance, removal commands, and session smoke tests
+- **THEN** they have verified prerequisites, exact `build.sh`/`build.ps1` usage for both `x86_64` and `aarch64`, native macOS terminal registration guidance (without manual `podman machine ssh`, `$HOME` shared paths, host CA trust, and Podman Machine recreation), separate toolchain and mirror registration commands that pass wrapper location checks, opt-in `env.sh` and explicit mirror activation guidance, removal commands, and session smoke tests
 
 ### Requirement: Verify Node.js offline and npm mirror in a session
-The project SHALL provide LF-encoded `tests/smoke-node.sh` and `tests/smoke-npm-mirror.sh`. `tests/smoke-node.sh` SHALL verify unshadowed runtime `node`, `/toolchains/node24/env.sh`, pinned version, `npm_config_cache`, `npm --version`, and offline script execution, cleaning up on exit. `tests/smoke-npm-mirror.sh` SHALL verify `npm_config_registry`, `npm_config_audit=false`, and `npm install` through the local mirror using an isolated cache.
+The project SHALL provide LF-encoded `tests/smoke-node.sh` and `tests/smoke-npm-mirror.sh`. Both SHALL first require `HULL_CACHE_DIR=/hull-cache` and `HULL_SCRATCH_DIR=/hull-scratch`. `tests/smoke-node.sh` SHALL verify unshadowed runtime `node`, `/toolchains/node24/env.sh`, pinned version, `npm_config_cache`, `npm --version`, and offline script execution, cleaning up on exit. `tests/smoke-npm-mirror.sh` SHALL verify `npm_config_registry`, `npm_config_audit=false`, and `npm install` through the local mirror using an isolated cache.
 
 #### Scenario: Offline Node.js smoke test passes
 - **WHEN** a developer runs `bash tests/smoke-node.sh` inside an offline sandbox session with `node24` registered
-- **THEN** it verifies `node` is not under `/toolchains/node24` before sourcing `env.sh`, sources `/toolchains/node24/env.sh`, verifies `v24.24.0`, `npm_config_cache=/tmp/npm-cache`, `npm --version`, runs a temporary JavaScript file offline, exits `0`, and removes its temporary directory
+- **THEN** it verifies `node` is not under `/toolchains/node24` before sourcing `env.sh`, sources `/toolchains/node24/env.sh`, verifies `v24.24.0`, `npm_config_cache=/hull-cache/npm`, `npm --version`, runs a temporary JavaScript file offline, exits `0`, and removes its temporary directory
 
 #### Scenario: Offline smoke test reports missing toolchain
 - **WHEN** `bash tests/smoke-node.sh` runs in a session where `/toolchains/node24/env.sh` is absent
 - **THEN** it exits nonzero naming `node24` with a diagnostic pointing to `README.md` and leaves no temporary directory behind
+
+#### Scenario: Smoke test in a session of an older Hull
+- **WHEN** `bash tests/smoke-node.sh` or `bash tests/smoke-npm-mirror.sh` runs in a session without `HULL_CACHE_DIR=/hull-cache` or `HULL_SCRATCH_DIR=/hull-scratch`
+- **THEN** it exits nonzero before using the toolchain, with a message naming both variables and the README prerequisites, and leaves no file behind
 
 #### Scenario: Mirror smoke test installs an npm package
 - **WHEN** a developer runs `bash tests/smoke-npm-mirror.sh [package-spec]` in a `mirror` or `provider` session with an active npm mirror profile
