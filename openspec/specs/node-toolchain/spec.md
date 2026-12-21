@@ -15,7 +15,7 @@ The project SHALL publish schema 2 recipes `recipes/node24.x86_64.json` and `rec
 
 #### Scenario: Register the Node.js 24 toolchain
 - **WHEN** an operator runs the printed `--hull-toolchain add` command for `node24` with any shared wrapper on `x86_64` or `aarch64`
-- **THEN** `/toolchains/node24` is installed, verified offline against the runtime image, listed in `/toolchains/toolchains.md` as non-default, and leaves the runtime image's Node.js 22 first on default `PATH`
+- **THEN** `/toolchains/node24` is installed, verified offline against the runtime image, listed in `/toolchains/toolchains.md` as non-default, and leaves the runtime image's Node.js first on default `PATH`
 
 ### Requirement: Publish a companion npm mirror profile
 The project SHALL ship `mirrors/npm.json` conforming to sandbox mirror schema 1 with `name: "npm"`, `revision: "1"`, `default: false`, and one npm upstream (`id: "registry"`, `ecosystem: "npm"`, `base_url: "https://registry.npmjs.org/"`, `probe_path: "ms"`). The profile SHALL declare no LAN `addresses` or credentials.
