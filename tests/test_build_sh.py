@@ -95,7 +95,7 @@ class RecipeAndMirrorTests(unittest.TestCase):
                     'strip_components': 1,
                 }])
                 self.assertTrue(all(0 < len(note) <= 300 for note in recipe['notes']))
-                self.assertTrue(any('Node.js 22' in note and 'env.sh' in note for note in recipe['notes']))
+                self.assertTrue(any('own Node.js' in note and 'env.sh' in note for note in recipe['notes']))
                 self.assertTrue(any('--hull-mirror add <file>' in note for note in recipe['notes']))
 
     def test_recipes_keep_data_off_memory_and_home_storage(self):
@@ -702,7 +702,7 @@ class ReadmeTests(unittest.TestCase):
             '--hull-mirror verify npm',
             '--hull-mirror remove npm',
             '/toolchains/node24/env.sh',
-            'Node.js 22',
+            'own Node.js',
             'npm_config_cache=/hull-cache/npm',
             'npm_config_registry',
             'npm_config_audit=false',

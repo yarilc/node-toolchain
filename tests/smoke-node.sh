@@ -40,7 +40,7 @@ fi
 toolchains_root=${HULL_TOOLCHAINS_MOUNT:-/toolchains}
 node_env=$toolchains_root/node24/env.sh
 
-# Confirm the runtime image's Node.js 22 is not shadowed before sourcing env.sh.
+# Confirm the runtime image's own Node.js is not shadowed before sourcing env.sh.
 if runtime_node=$(command -v node 2>/dev/null); then
     case "$runtime_node" in
         "$toolchains_root/node24/"*)
