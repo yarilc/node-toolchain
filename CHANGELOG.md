@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
 ### Changed
 
 - The recipes need Hull `v1.2.0` or later, whose sessions provide the guest cache `/hull-cache` and the per-session scratch `/hull-scratch` (hull-core `hull-ref-18` and later). The npm cache moves from the session's 128 MiB `/tmp` to `npm_config_cache=/hull-cache/npm`, kept across sessions of the same project. The smoke tests stop with a pointer to the README prerequisites in a session that lacks the two directories.
@@ -14,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README installs, upgrades and rolls back the kit from its verified GitHub Release, extracted under `~/kits/` or `C:\Kits\`, instead of a clone of `main`. Cloning, smoke tests and host unit tests moved to the section "Maintainers: working from a clone".
 - When the kit has no `tests/` directory to register from, `build.sh` and `build.ps1` now tell the operator to move the kit into a subdirectory such as `~/kits/` or `C:\Kits\`, instead of cloning it again.
 - The release packaging (hull-core `kit-ref-4`) refuses a README whose release archive names or download paths name another version than `VERSION`, or that names no archive of `VERSION`.
+
+### Pinned components
+
+- Node.js `24.24.0` (official `linux-x64` and `linux-arm64` tarballs, SHA-256 pinned)
+- npm registry mirror profile (`npm-mirror-1`)
 
 ## [1.0.0] - 2026-12-11
 
