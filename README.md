@@ -283,8 +283,10 @@ On Windows PowerShell 5.1 or PowerShell 7:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tests\build_ps1_tests.ps1
 # Or with PowerShell 7:
-pwsh -NoProfile -File tests/build_ps1_tests.ps1
+pwsh -NoProfile -File tests\build_ps1_tests.ps1
 ```
+
+On Linux or macOS with PowerShell 7, run `pwsh -NoProfile -File tests/build_ps1_tests.ps1`.
 
 ### Releasing
 
